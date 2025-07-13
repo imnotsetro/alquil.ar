@@ -23,11 +23,11 @@ class ProductStatisticsResource extends Resource
 
     protected static ?string $navigationGroup = 'Estadísticas';
 
-    protected static ?string $navigationLabel = 'Top Maquinarias Más Vendidas';
+    protected static ?string $navigationLabel = 'Top Maquinarias Más Reservadas';
 
-    protected static ?string $modelLabel = 'Top Maquinarias Más Vendidas';
+    protected static ?string $modelLabel = 'Top Maquinarias Más Reservadas';
 
-    protected static ?string $pluralModelLabel = 'Top Maquinarias Más Vendidas';
+    protected static ?string $pluralModelLabel = 'Top Maquinarias Más Reservadas';
 
     public static function form(Form $form): Form
     {
@@ -56,7 +56,7 @@ class ProductStatisticsResource extends Resource
                     ->wrap(),
 
                 Tables\Columns\TextColumn::make('reservations_count')
-                    ->label('Cantidad Vendida')
+                    ->label('Cantidad Reservada')
                     ->alignCenter()
                     ->badge()
                     ->color(fn ($state) => $state > 0 ? 'success' : 'gray'),
