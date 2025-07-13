@@ -4,6 +4,7 @@ namespace App\Livewire\Customer\Wishlist;
 
 use App\Models\Wishlist;
 use App\Models\WishlistProduct;
+use Carbon\Carbon;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Tables\Actions\Action;
@@ -63,8 +64,8 @@ class ProductsWishlistManage extends Component implements HasForms, HasTable
                     ->action(function ($record) {
                         if ($this->isReservable($record)) {
                             session([
-                                'start_date' => $record->start_date,
-                                'end_date'   => $record->end_date,
+                                'start_date' => Carbon::parse($record->start_date)->format('m/d/Y'),
+                                'end_date'   => Carbon::parse($record->end_date)->format('m/d/Y'),
                             ]);
 
                             return redirect()->route('catalog.show', ['product' => $record->product_id]);
