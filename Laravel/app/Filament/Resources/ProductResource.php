@@ -217,7 +217,7 @@ class ProductResource extends Resource
                     ->separator(',')
                     ->getStateUsing(function (Product $record) {
                         return BranchProduct::with('branch')
-                            ->where('product_id', 2)
+                            ->where('product_id', $record->id)
                             ->where('quantity', '>', 0)
                             ->get()
                             ->pluck('branch.name');
