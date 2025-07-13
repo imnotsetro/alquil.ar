@@ -112,57 +112,61 @@
                                 <input type="hidden" name="start_date" value="{{ $start_date }}">
                                 <input type="hidden" name="end_date" value="{{ $end_date }}">
 
-                                <div class="flex items-center space-x-4">
-                                    <button id="dropdownDefaultButton" data-dropdown-toggle="dropdown" class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800" type="button">
-                                        <i class="fa-solid fa-shop mr-2"></i>
-                                        {{ __('catalog/forms.select_branch_with_stock') }}
-                                        <svg class="w-2.5 h-2.5 ms-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 10 6">
-                                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 4 4 4-4"/>
-                                        </svg>
-                                    </button>
-                                    <div id="dropdown" class="z-10 hidden bg-white divide-y divide-gray-100 rounded-lg shadow-sm w-44 dark:bg-gray-700">
-                                        <ul class="py-2 text-sm text-gray-700 dark:text-gray-200" aria-labelledby="dropdownDefaultButton">
+                                <div class="flex flex-col space-y-4">
+                                    <!-- Dropdown de Sucursal -->
+                                    <div class="flex flex-col">
+                                        <label for="branch_product_id" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+                                            <i class="fa-solid fa-shop mr-2"></i>
+                                            {{ __('catalog/forms.select_branch_with_stock') }}
+                                        </label>
+                                        <select
+                                            id="branch_product_id"
+                                            name="branch_product_id"
+                                            required
+                                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                                        >
+                                            <option value="">Seleccione una sucursal...</option>
                                             @foreach($branches_with_stock as $branch_id => $branch_name)
-                                                <li class="flex items-center justify-between px-4 py-2 hover:bg-blue-300">
-                                                    <div class="flex items-center w-full">
-                                                        <input type="radio" value="{{ $branch_id }}" name="branch_product_id" class="hover:bg-blue-300 text-blue-400" required>
-                                                        <label for="branch_product_id" class="flex-1 ml-3">{{ $branch_name }}</label>
-                                                    </div>
-                                                </li>
+                                                <option value="{{ $branch_id }}" {{ old('branch_product_id') == $branch_id ? 'selected' : '' }}>
+                                                    {{ $branch_name }}
+                                                </option>
                                             @endforeach
-                                        </ul>
+                                        </select>
+                                        @error('branch_product_id')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                        @enderror
                                     </div>
-                                    <button type="submit" class="flex items-center justify-center py-2.5 px-5 text-sm font-medium text-gray-900 focus:outline-none bg-white rounded-lg border border-gray-200 hover:bg-gray-100 hover:text-primary-700 focus:z-10 focus:ring-4 focus:ring-gray-100 dark:focus:ring-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-700">
+
+                                    <!-- Email del Cliente -->
+                                    <div class="flex flex-col">
+                                        <label for="customer_email" class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
+                                            Correo del cliente
+                                        </label>
+                                        <input
+                                            type="email"
+                                            name="customer_email"
+                                            id="customer_email"
+                                            required
+                                            class="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm w-full dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400"
+                                            placeholder="cliente@ejemplo.com"
+                                            value="{{ old('customer_email') }}"
+                                        >
+                                        @error('customer_email')
+                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Botón de Submit -->
+                                    <button
+                                        type="submit"
+                                        class="flex items-center justify-center py-2.5 px-5 text-sm font-medium text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+                                    >
                                         <i class="fa-solid fa-file-signature mr-2"></i>
                                         {{ __('catalog/forms.rent_in_person') }}
                                     </button>
                                 </div>
-                                <div class="flex flex-col">
-                                    <label for="customer_email" class="block text-sm font-medium text-gray-700 mb-1">
-                                        Correo del cliente
-                                    </label>
-                                    <input type="email"
-                                           name="customer_email"
-                                           id="customer_email"
-                                           required
-                                           class="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm w-full sm:w-64"
-                                           placeholder="cliente@ejemplo.com"
-                                           value="{{ old('customer_email') }}">
-                                    @error('customer_email')
-                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                                    @enderror
-                                </div>
                             </form>
-                    @endif
-{{--                    <a--}}
-{{--                        href="#"--}}
-{{--                        title=""--}}
-{{--                        class="text-white mt-4 sm:mt-0 bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800 flex items-center justify-center"--}}
-{{--                        role="button"--}}
-{{--                    >--}}
-{{--                        <x-heroicon-o-currency-dollar class="h-6 w-6 me-2" />--}}
-{{--                        {{ __('catalog/forms.rent') }}--}}
-{{--                    </a>--}}
+                        @endif
                 </div>
 
                 <hr class="my-6 md:my-8 border-gray-200 dark:border-gray-800" />
@@ -223,35 +227,3 @@
     </div>
 </div>
 @endif
-
-
-
-<script>
-    function selectBranch(branchId, branchName) {
-        // Seleccionar el radio button
-        document.getElementById('branch_' + branchId).checked = true;
-
-        // Actualizar el texto del dropdown
-        document.getElementById('selectedBranchText').textContent = branchName;
-
-        // Cerrar el dropdown
-        document.getElementById('dropdown').classList.add('hidden');
-    }
-
-    // Manejar el toggle del dropdown
-    document.getElementById('dropdownDefaultButton').addEventListener('click', function(e) {
-        e.preventDefault();
-        const dropdown = document.getElementById('dropdown');
-        dropdown.classList.toggle('hidden');
-    });
-
-    // Cerrar dropdown al hacer click fuera
-    document.addEventListener('click', function(e) {
-        const dropdown = document.getElementById('dropdown');
-        const button = document.getElementById('dropdownDefaultButton');
-
-        if (!dropdown.contains(e.target) && !button.contains(e.target)) {
-            dropdown.classList.add('hidden');
-        }
-    });
-</script>
