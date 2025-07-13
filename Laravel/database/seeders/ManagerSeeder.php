@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\GovernmentIdType;
-use App\Models\Manager;
 use App\Models\Person;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -23,9 +22,9 @@ class ManagerSeeder extends Seeder
             'government_id_type_id' => GovernmentIdType::where('name', 'DNI')->first()->id,
             'government_id_number'  => '12345678',
         ])->manager()->create([
-            'password'  => Hash::make('aguanteluigi'),
+            'password' => Hash::make('aguanteluigi'),
         ]);
-        
+
         Person::create([
             'first_name'            => 'Mario',
             'last_name'             => 'Bro',
@@ -34,9 +33,9 @@ class ManagerSeeder extends Seeder
             'government_id_type_id' => GovernmentIdType::where('name', 'DNI')->first()->id,
             'government_id_number'  => '22345678',
         ])->manager()->create([
-            'password'  => Hash::make('aguanteluigi'),
+            'password' => Hash::make('aguanteluigi'),
         ]);
-        
+
         Person::create([
             'first_name'            => 'Mario',
             'last_name'             => 'Bro',
@@ -47,7 +46,7 @@ class ManagerSeeder extends Seeder
         ])->manager()->create([
             'password' => Hash::make('aguanteluigi'),
         ]);
-        
+
         Person::create([
             'first_name'            => 'Mario',
             'last_name'             => 'Bro',
