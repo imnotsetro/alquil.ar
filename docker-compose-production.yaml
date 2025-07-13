@@ -3,8 +3,8 @@ networks:
     name: portfolio_default
     driver: bridge
     external: true
-  ing2-default:
-    name: ing2_default
+  ing2_default:
+    external: true
     driver: bridge
 
 services:
@@ -13,12 +13,16 @@ services:
       context: ./Docker
       dockerfile: nginx.dockerfile
       target: production
+      args:
+        - UID=${UID:-0}
+        - GID=${GID:-0}
+        - APP_DOMAIN=${APP_DOMAIN}
     restart: unless-stopped
     container_name: ${APP_NAME}-nginx
     environment:
       TZ: America/Argentina/Buenos_Aires
     volumes:
-      - data-production:/var/www/static
+      - data-production:/var/www/html
     depends_on:
       php:
         condition: service_started
@@ -36,9 +40,12 @@ services:
       context: ./
       dockerfile: Docker/php-production.dockerfile
       target: production
+      args:
+        - UID=${UID:-0}
+        - GID=${GID:-0}
     container_name: ${APP_NAME}-php
     environment:
-      - TZ=America/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
     volumes:
       - data-production:/var/www/html
     depends_on:
@@ -46,10 +53,8 @@ services:
         condition: service_started
       redis:
         condition: service_started
-      php-init:
-        condition: service_completed_successfully
     networks:
-      ing2-default:
+      ing2_default:
       portfolio_default:
         aliases:
           - php-ing2
@@ -59,6 +64,9 @@ services:
       context: ./
       dockerfile: Docker/php-production.dockerfile
       target: init
+      args:
+        - UID=${UID:-0}
+        - GID=${GID:-0}
     container_name: ${APP_NAME}-php-init
     env_file:
       - .env
@@ -67,41 +75,44 @@ services:
     depends_on:
       mariadb:
         condition: service_healthy
-      composer-init:
-        condition: service_completed_successfully
-      npm-init:
-        condition: service_completed_successfully
     working_dir: /var/www/html
     networks:
-      - ing2-default
+      - ing2_default
 
   composer-init:
     build:
       context: ./
       dockerfile: Docker/composer-production.dockerfile
       target: init
+      args:
+        - UID=${UID:-0}
+        - GID=${GID:-0}
     container_name: ${APP_NAME}-composer-init
-    env_file:
-      - .env
+    environment:
+      APP_ENV: ${APP_ENV}
+      TZ: America/Argentina/Buenos_Aires
     volumes:
       - data-production:/var/www/html
     working_dir: /var/www/html
     networks:
-      - ing2-default
+      - ing2_default
 
   npm-init:
     build:
       context: ./
       dockerfile: Docker/node.dockerfile
       target: init
+      args:
+        - UID=${UID:-0}
+        - GID=${GID:-0}
     container_name: ${APP_NAME}-npm-init
-    env_file:
-      - .env
+    environment:
+      APP_ENV: ${APP_ENV}
     volumes:
       - data-production:/var/www/html
     working_dir: /var/www/html
     networks:
-      - ing2-default
+      - ing2_default
 
   mariadb:
     image: mariadb:11.6.2-ubi9
@@ -123,27 +134,30 @@ services:
       timeout: 5s
       retries: 3
     networks:
-      - ing2-default
+      - ing2_default
 
   redis:
     image: redis:alpine
     container_name: ${APP_NAME}-redis
     environment:
-      - TZ=America/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
     restart: unless-stopped
     ports:
       - "6379:6379"
     networks:
-      - ing2-default
+      - ing2_default
 
   laravel-cron:
     build:
       context: ./Docker
       dockerfile: php-production.dockerfile
       target: clean
+      args:
+        - UID=${UID:-0}
+        - GID=${GID:-0}
     container_name: ${APP_NAME}-laravel-cron
     environment:
-      - TZ=America/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
     volumes:
       - data-production:/var/www/html
     depends_on:
@@ -152,16 +166,19 @@ services:
     working_dir: /var/www/html
     entrypoint: ['php', '/var/www/html/artisan', 'schedule:work']
     networks:
-      - ing2-default
+      - ing2_default
 
   laravel-queue:
     build:
       context: ./Docker
       dockerfile: php-production.dockerfile
       target: clean
+      args:
+        - UID=${UID:-0}
+        - GID=${GID:-0}
     container_name: ${APP_NAME}-laravel-queue
     environment:
-      - TZ=America/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
     volumes:
       - data-production:/var/www/html
     depends_on:
@@ -170,7 +187,7 @@ services:
     working_dir: /var/www/html
     entrypoint: ['php', '/var/www/html/artisan', 'queue:work']
     networks:
-      - ing2-default
+      - ing2_default
 
   vite:
     build:
@@ -179,37 +196,43 @@ services:
       target: production
     container_name: ${APP_NAME}-vite-local
     environment:
-      - TZ=America/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
     volumes:
       - data-production:/var/www/html
     working_dir: /var/www/html
     networks:
-      - ing2-default
+      - ing2_default
 
   composer:
     build:
       context: ./Docker
       dockerfile: composer-production.dockerfile
       target: base
+      args:
+        - UID=${UID:-0}
+        - GID=${GID:-0}
     container_name: ${APP_NAME}-composer
     environment:
-      - TZ=America/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
     volumes:
       - data-production:/var/www/html
     working_dir: /var/www/html
     profiles: ["composer"]
-    entrypoint: ['composer', '--ignore-platform-reqs']
+    entrypoint: ['composer']
     networks:
-      - ing2-default
+      - ing2_default
 
   artisan:
     build:
       context: ./Docker
       dockerfile: php-production.dockerfile
       target: clean
+      args:
+        - UID=${UID:-0}
+        - GID=${GID:-0}
     container_name: ${APP_NAME}-artisan
     environment:
-      - TZ=America/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
     volumes:
       - data-production:/var/www/html
     depends_on:
@@ -218,7 +241,7 @@ services:
     profiles: ["artisan"]
     entrypoint: ['php', '/var/www/html/artisan']
     networks:
-      - ing2-default
+      - ing2_default
 
   npm:
     build:
@@ -231,14 +254,15 @@ services:
       - "3001:3001"
       - "5173:5173"
     environment:
-      - TZ=America/Buenos_Aires
+      APP_ENV: ${APP_ENV}
+      TZ: America/Argentina/Buenos_Aires
     volumes:
       - data-production:/var/www/html
     working_dir: /var/www/html
     profiles: ["npm"]
     entrypoint: ['npm']
     networks:
-      - ing2-default
+      - ing2_default
 
   npx:
     build:
@@ -258,7 +282,7 @@ services:
     profiles: ["npx"]
     entrypoint: ['npx']
     networks:
-      - ing2-default
+      - ing2_default
 
 volumes:
   data-production:

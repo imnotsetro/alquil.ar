@@ -49,8 +49,8 @@ class CustomerStatsWidget extends BaseWidget
 
         if ($oldDeletedCount > 0) {
             Notification::make()
-                ->title('Usuarios antiguos eliminados')
-                ->body("Hay {$oldDeletedCount} usuario(s) eliminado(s) hace más de 90 días que podrían requerir revisión.")
+                ->title('Usuarios antiguos bloqueados')
+                ->body("Hay {$oldDeletedCount} usuario(s) bloqueado(s) hace más de 90 días que podrían requerir revisión.")
                 ->warning()
                 ->persistent()
                 ->actions([
