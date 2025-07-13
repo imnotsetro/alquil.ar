@@ -8,6 +8,7 @@ use App\Models\Product;
 use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Filters\Filter;
@@ -73,17 +74,41 @@ class ProductStatisticsResource extends Resource
             ])
             ->filters([
                 Filter::make('date_range')
+                    ->label('Rango de Fechas')
                     ->form([
                         Forms\Components\DatePicker::make('start_date')
                             ->label('Fecha Inicio')
                             ->placeholder('Seleccionar fecha inicio')
                             ->default(static::getFilterValue('date_range', 'start_date'))
-                            ->live(),
+                            ->live()
+                            ->rules(['before_or_equal:end_date'])
+                            ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state) {
+                                // Limpiar fecha fin si la fecha inicio es mayor
+                                $endDate = $get('end_date');
+                                if ($state && $endDate && $state > $endDate) {
+                                    $set('end_date', null);
+                                }
+                            }),
                         Forms\Components\DatePicker::make('end_date')
                             ->label('Fecha Fin')
                             ->placeholder('Seleccionar fecha fin')
                             ->default(static::getFilterValue('date_range', 'end_date'))
-                            ->live(),
+                            ->live()
+                            ->rules(['after_or_equal:start_date'])
+                            ->minDate(fn (Forms\Get $get) => $get('start_date'))
+                            ->afterStateUpdated(function (Forms\Set $set, Forms\Get $get, $state) {
+                                // Validar en tiempo real y mostrar notificación
+                                $startDate = $get('start_date');
+                                if ($startDate && $state && $startDate > $state) {
+                                    Notification::make()
+                                        ->title('Error en las fechas')
+                                        ->body('La fecha de fin debe ser mayor o igual a la fecha de inicio.')
+                                        ->danger()
+                                        ->send();
+
+                                    $set('end_date', null);
+                                }
+                            }),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         return $query;
