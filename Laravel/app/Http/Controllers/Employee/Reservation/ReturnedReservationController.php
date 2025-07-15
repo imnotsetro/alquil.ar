@@ -104,22 +104,26 @@ class ReturnedReservationController extends Controller
         return view('employee.return-reservation', compact('governmentIdType'));
     }
 
-    private function updateCustomerRating(Customer $customer, int $newRating): void
+    private function updateCustomerRating(Customer $customer, int $newRating): void 
     {
-        $count    = $customer->reservations_count;
+        $count = $customer->reservations_count;
         $newCount = $count + 1;
-
-        $calculatedAverage = (($customer->rating * $count) + $newRating) / $newCount;
-        $average           = max(0, min(5, $calculatedAverage));
-
+        
+        if ($count === 0) {
+            $calculatedAverage = (3 + $newRating) / 2;
+        } else {
+            $calculatedAverage = (($customer->rating * $count) + $newRating) / $newCount;
+        }
+        
+        $average = max(0, min(5, $calculatedAverage));
+        
         $customer->update([
-            'rating'             => $average,
+            'rating' => $average,
             'reservations_count' => $newCount,
         ]);
-
+        
         if ($average < 1) {
             $customer->delete(); // Bloqueo de cuenta del cliente
-
             return;
         }
     }
