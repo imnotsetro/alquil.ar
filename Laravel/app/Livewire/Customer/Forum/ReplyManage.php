@@ -15,10 +15,13 @@ trait ReplyManage
                     ->required()
                     ->hiddenLabel()
                     ->placeholder('Escribe aquí el contenido de la respuesta')
-                    ->extraAttributes(['class' => 'maw-h-32'])
-                    ->minLength(1)
-                    ->maxLength(1000),
+                    ->extraAttributes(['class' => 'max-h-32'])
+                    ->minLength(1),
             ])
-            ->columns(1);
+            ->columns(1)
+            ->extraAttributes([
+                'class' => '!gap-0 p-2', // Elimina el gap del grid
+                'style' => 'display: block !important;', // Fuerza display block en lugar de grid
+            ]);
     }
 }

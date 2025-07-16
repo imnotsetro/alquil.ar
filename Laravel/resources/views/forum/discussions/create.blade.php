@@ -3,11 +3,26 @@
         Crear Discusión
     </x-slot:title>
 
-    <div class="bg-gray-50">
-        <div class="grid grid-cols-2 items-center h-screen">
-            <livewire:customer.forum.create-discussion-manage />
-            <div class="h-164 flex items-center justify-center pr-24">
-                <img src="{{ asset('img/forum_discussion_default.png') }}" alt="Imagen foro" class="max-h-full max-w-full object-contain">
+    <div class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8 flex items-center justify-center">
+        <div class="max-w-7xl w-full mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center justify-center">
+                <!-- Formulario -->
+                <div class="order-2 lg:order-1 flex items-center justify-center">
+                    <div class="w-full">
+                        <livewire:customer.forum.create-discussion-manage />
+                    </div>
+                </div>
+
+                <!-- Imagen e información -->
+                <div class="order-1 lg:order-2 flex items-center justify-center">
+                    <div class="max-w-lg mx-auto">
+                        <img
+                            src="{{ asset('img/forum_discussion_default.png') }}"
+                            alt="Imagen foro"
+                            class="w-full h-auto max-h-[32rem] object-contain"
+                        >
+                    </div>
+                </div>
             </div>
         </div>
     </div>

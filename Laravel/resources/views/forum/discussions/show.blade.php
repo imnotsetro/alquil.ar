@@ -21,7 +21,7 @@
                         <h3>{{ Customer::find($discussion->customer_id)->person->full_name }}</h3>
                         <h3 class="text-sm text-gray-500">{{ $discussion->created_at->diffForHumans() }}</h3>
                     </div>
-                    <div class="p-2 border-2 border-yellow-400 rounded-full text-yellow-400 bg-white my-2 text-sm">
+                    <div class="p-2 border-2 border-yellow-400 rounded-full text-gray-700 bg-white my-2 text-sm">
                         {{ $discussion->section->name }}
                     </div>
                 </div>
@@ -65,10 +65,13 @@
                 @foreach($replies as $reply)
                     @php
                         $randomColor = $avatarColors[array_rand($avatarColors)];
+
+                        $colorIndex = $reply->person_id % count($avatarColors);
+                        $userColor = $avatarColors[$colorIndex];
                     @endphp
                     <div class="my-2 flex flex-row justify-between">
                         <div class="flex flex-row gap-x-3 w-full">
-                            <div class="p-2 w-10 h-10 text-white font-bold flex items-center justify-center {{ $randomColor }} rounded-full text-2xl">{{ Person::find($reply->person_id)->first_name[0] }}</div>
+                            <div class="p-2 w-10 h-10 text-white font-bold flex items-center justify-center {{ $userColor }} rounded-full text-2xl">{{ Person::find($reply->person_id)->first_name[0] }}</div>
                             <div class="flex flex-col w-full leading-1.5 p-4 border-white bg-white rounded-e-xl rounded-es-xl shadow">
                                 <div class="flex items-center space-x-2 justify-between">
                                     <div class="space-x-1">
