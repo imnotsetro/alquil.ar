@@ -2,7 +2,7 @@
     <x-slot:title>
         Foro - Inicio
     </x-slot:title>
-    <div class="bg-gray-50 h-screen">
+    <div class="bg-gray-50 min-h-screen">
         <div>
             <div class="py-12">
                 <h1 class="text-center text-4xl font-bold py-2">Bienvenido al Foro de Alkil.ar</h1>
@@ -20,14 +20,14 @@
                 </div>
             @endif
 
+            <h1 class="font-bold text-2xl text-center my-2">Secciones</h1>
             <div class="flex flex-row justify-between items-center px-4 py-2 max-w-7xl mx-auto">
-                <div class="flex flex-row justify-center my-4 space-x-4 max-w-4xl mx-auto">
+                <div class="flex flex-row justify-center my-4 space-x-4 max-w-4xl mx-auto flex-wrap gap-y-2">
                     @foreach(\App\Models\ForumSection::all() as $section)
-                        <a href="{{ route('forum.index', ['section' => $section->id]) }}" class="p-2 border-2 border-yellow-400 rounded-full text-yellow-400 text-sm bg-white hover:bg-yellow-400 hover:text-white transition-colors duration-300">
+                        <a href="{{ route('forum.index', ['section' => $section->id]) }}" class="p-2 border-2 border-yellow-400 rounded-full text-gray-700 text-sm bg-white hover:bg-yellow-400 hover:text-white transition-colors duration-300">
                             {{ $section->name }}
                         </a>
                     @endforeach
-
                 </div>
                 <a href="{{ route('forum.index') }}" data-popover-target="clean-filter">
                     <i class="fa-solid fa-filter-circle-xmark text-lg"></i>
@@ -40,7 +40,7 @@
                 </div>
             </div>
 
-            <div class="mt-4">
+            <div class="mt-4 pb-20">
                 <h2 class="text-2xl font-semibold text-center">Discusiones Recientes</h2>
                 <ul class="flex flex-col items-center">
                     @foreach($discussions as $discussion)

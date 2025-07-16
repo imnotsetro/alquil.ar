@@ -26,7 +26,7 @@ class CreateDiscussionManage extends Component implements HasForms
             'customer_id'      => auth()->id(),
             'forum_section_id' => $data['section'],
         ]);
-        redirect()->route('forum.discussions.show', ['discussion' => $discussion->id])->with(['toast', 'success', 'message' => 'Discusión creada con éxito.']);
+        redirect()->route('forum.discussions.show', ['discussion' => $discussion->id])->with(['toast' => 'success', 'message' => 'Discusión creada con éxito.']);
     }
 
     public function render()
