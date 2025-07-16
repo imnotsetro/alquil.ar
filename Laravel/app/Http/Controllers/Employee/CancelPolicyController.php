@@ -8,6 +8,7 @@ use App\Models\GovernmentIdType;
 use App\Models\Product;
 use App\Models\Reservation;
 use App\Models\RetiredReservation;
+use App\Models\ReturnedReservation;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -65,8 +66,12 @@ class CancelPolicyController extends Controller
             return redirect()->back()->withErrors(['error' => 'La reserva ya fue cancelada']);
         }
 
+        if (ReturnedReservation::where('reservation_id', $reservation->id)->exists()) {
+            return redirect()->back()->withErrors(['error' => 'El codigo ingresado es de una reserva que ya fue devuelta']);
+        }
+
         if (RetiredReservation::where('reservation_id', $reservation->id)->exists()) {
-            return redirect()->back()->withErrors(['error' => 'La reserva ya fue retirada']);
+            return redirect()->back()->withErrors(['error' => 'El codigo ingresado es de una reserva que ya fue retirada']);
         }
 
         if (Carbon::parse($reservation->start_date)->toDateString() <= now()->toDateString()) {
