@@ -56,7 +56,7 @@ trait DiscussionManage
             ->columns(1)
             ->extraAttributes([
                 'class' => '!gap-0 px-4 py-6',
-                'style' => 'display: block !important;'
+                'style' => 'display: block !important;',
             ])
             ->statePath('');
     }
