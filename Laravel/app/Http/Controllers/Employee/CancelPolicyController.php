@@ -7,6 +7,8 @@ use App\Http\Requests\Employee\CancelReservationRequest;
 use App\Models\GovernmentIdType;
 use App\Models\Product;
 use App\Models\Reservation;
+use App\Models\RetiredReservation;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class CancelPolicyController extends Controller
@@ -63,8 +65,12 @@ class CancelPolicyController extends Controller
             return redirect()->back()->withErrors(['error' => 'La reserva ya fue cancelada']);
         }
 
-        if ($reservation->start_date <= now()->toDateString()) {
-            return redirect()->back()->withErrors(['error' => 'No se puede cancelar una reserva que ya ha iniciado o inicia hoy']);
+        if (RetiredReservation::where('reservation_id', $reservation->id)->exists()) {
+            return redirect()->back()->withErrors(['error' => 'La reserva ya fue retirada']);
+        }
+
+        if (Carbon::parse($reservation->start_date)->toDateString() <= now()->toDateString()) {
+            return redirect()->back()->withErrors(['error' => 'No puede cancelarse la reserva debido a que ya esta iniciada']);
         }
 
         $customer = $reservation->customer;
