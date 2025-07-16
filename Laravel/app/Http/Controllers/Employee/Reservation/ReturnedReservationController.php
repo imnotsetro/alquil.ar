@@ -106,11 +106,18 @@ class ReturnedReservationController extends Controller
 
     private function updateCustomerRating(Customer $customer, int $newRating): void
     {
-        $count    = $customer->reservations_count;
-        $newCount = $count + 1;
+        $count = $customer->reservations_count;
+        $mean  = $customer->rating;
 
-        $calculatedAverage = (($customer->rating * $count) + $newRating) / $newCount;
-        $average           = max(0, min(5, $calculatedAverage));
+        if ($count === 0) {
+            // Compatibilidad con clientes antiguos creados con count = 0 en vez de 1
+            $count = 1;
+        }
+
+        $newCount = $count + 1;
+        $newMean  = $mean + ($newRating - $mean) / $newCount;
+
+        $average = max(0, min(5, $newMean));
 
         $customer->update([
             'rating'             => $average,
@@ -119,8 +126,6 @@ class ReturnedReservationController extends Controller
 
         if ($average < 1) {
             $customer->delete(); // Bloqueo de cuenta del cliente
-
-            return;
         }
     }
 }

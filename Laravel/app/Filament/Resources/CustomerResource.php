@@ -228,7 +228,7 @@ class CustomerResource extends Resource
                     })
                     ->after(function ($record) {
                         $record->rating             = 3.00;
-                        $record->reservations_count = 0;
+                        $record->reservations_count = 1;
                         $record->save();
                     })
                     ->successNotification(
