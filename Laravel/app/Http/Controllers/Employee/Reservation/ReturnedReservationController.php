@@ -106,8 +106,8 @@ class ReturnedReservationController extends Controller
 
     private function updateCustomerRating(Customer $customer, int $newRating): void
     {
-        $count    = $customer->reservations_count;
-        $mean = $customer->rating;
+        $count = $customer->reservations_count;
+        $mean  = $customer->rating;
 
         if ($count === 0) {
             // Compatibilidad con clientes antiguos creados con count = 0 en vez de 1
@@ -115,9 +115,9 @@ class ReturnedReservationController extends Controller
         }
 
         $newCount = $count + 1;
-        $newMean   = $mean + ($newRating - $mean) / $newCount;
+        $newMean  = $mean + ($newRating - $mean) / $newCount;
 
-        $average           = max(0, min(5, $newMean));
+        $average = max(0, min(5, $newMean));
 
         $customer->update([
             'rating'             => $average,
