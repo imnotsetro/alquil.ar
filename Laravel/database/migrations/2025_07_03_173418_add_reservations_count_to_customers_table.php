@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('customers', function (Blueprint $table) {
-            $table->unsignedInteger('reservations_count')->default(0);
+            $table->unsignedInteger('reservations_count')->default(1);
         });
     }
 
