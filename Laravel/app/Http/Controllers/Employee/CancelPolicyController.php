@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Employee;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Employee\CancelReservationRequest;
 use App\Models\GovernmentIdType;
-use App\Models\Product;
 use App\Models\Reservation;
 use App\Models\RetiredReservation;
 use App\Models\ReturnedReservation;
