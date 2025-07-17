@@ -125,14 +125,13 @@ class CancelPolicyController extends Controller
 
     public function handlePartial(Request $request)
     {
+        $id = $request->input('reservation');
 
-        $product = Product::findOrFail($request->get('product'), 'id');
-
-        $reservation = Reservation::findOrFail($request->get('reservation'), 'id');
+        $reservation = Reservation::withTrashed()->where('id', $id)->first();
 
         return view('employee.cancel-reservation.show', [
             'message'     => 'Política del producto: Parcial',
-            'product'     => $product,
+            'product'     => $reservation->product,
             'refund'      => $request->input('refund_amount'),
             'reservation' => $reservation,
         ]);
