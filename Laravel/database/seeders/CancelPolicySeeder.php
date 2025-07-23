@@ -11,12 +11,20 @@ class CancelPolicySeeder extends Seeder
     {
         CancelPolicy::create([
             'name'                  => 'Completa',
+            'percent_return'        => 1.0,
             'requires_amount_input' => false,
         ]);
 
         CancelPolicy::create([
             'name'                  => 'Parcial',
+            'percent_return'        => 0.0,
             'requires_amount_input' => true,
+        ]);
+
+        CancelPolicy::create([
+            'name'                  => 'Nula',
+            'percent_return'        => 0.0,
+            'requires_amount_input' => false,
         ]);
     }
 }

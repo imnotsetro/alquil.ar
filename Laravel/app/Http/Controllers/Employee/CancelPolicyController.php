@@ -96,28 +96,19 @@ class CancelPolicyController extends Controller
         $product = $reservation->product;
         $policy  = $product->cancelPolicy;
 
-        if (! $policy) {
-            return view('employee.cancel-reservation.show', [
-                'refund'      => 0,
-                'message'     => 'Política del producto: Nula',
+        if ($policy->requires_amount_input) {
+            return view('employee.cancel-reservation.input-parcial', [
+                'message'     => 'Política del producto: Parcial',
                 'product'     => $product,
+                'maxValue'    => $reservation->total_amount,
                 'reservation' => $reservation,
             ]);
         }
 
-        if (! $policy->requires_amount_input) {
-            return view('employee.cancel-reservation.show', [
-                'refund'      => $reservation->total_amount,
-                'message'     => 'Política del producto: Completa',
-                'product'     => $product,
-                'reservation' => $reservation,
-            ]);
-        }
-
-        return view('employee.cancel-reservation.input-parcial', [
-            'message'     => 'Política del producto: Parcial',
+        return view('employee.cancel-reservation.show', [
+            'message'     => 'Política del producto: '.$policy->name,
             'product'     => $product,
-            'maxValue'    => $reservation->total_amount,
+            'refund'      => $reservation->total_amount * $policy->percent_return,
             'reservation' => $reservation,
         ]);
     }

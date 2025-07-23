@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
-use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 
@@ -54,6 +53,7 @@ class Product extends Model
         'price',
         'min_days',
         'images_json',
+        'cancel_policy_id',
     ];
 
     protected $casts = [
@@ -98,16 +98,9 @@ class Product extends Model
         return $this->hasMany(BranchProduct::class);
     }
 
-    public function cancelPolicy(): HasOneThrough
+    public function cancelPolicy(): BelongsTo
     {
-        return $this->hasOneThrough(
-            CancelPolicy::class,
-            CancelPolicyProduct::class,
-            'product_id',
-            'id',
-            'id',
-            'cancel_policy_id'
-        );
+        return $this->belongsTo(CancelPolicy::class);
     }
 
     #[Scope]

@@ -6,7 +6,6 @@ use App\Filament\Resources\ProductResource\Pages;
 use App\Filament\Resources\ProductResource\RelationManagers\BranchesRelationManager;
 use App\Models\Branch;
 use App\Models\BranchProduct;
-use App\Models\CancelPolicyProduct;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductBrand;
@@ -99,29 +98,11 @@ class ProductResource extends Resource
                     ->preload()
                     ->required()
                     ->placeholder('Selecciona una o más categorías'),
-                Select::make('cancel_policy')
+                Select::make('cancel_policy_id')
                     ->label('Política de cancelación')
-                    ->options([
-                        'completa' => 'Completa',
-                        'parcial'  => 'Parcial',
-                        'nula'     => 'Nula',
-                    ])
-                    ->selectablePlaceholder(false)
-                    ->afterStateHydrated(function (Select $component, ?string $state, $record) {
-                        if ($state) {
-                            return;
-                        }
-                        $value = match ($record?->cancelPolicy?->id) {
-                            1       => 'completa',
-                            2       => 'parcial',
-                            default => 'nula',
-                        };
-                        $component->state($value);
-                    })
+                    ->relationship('cancelPolicy', 'name')
                     ->required()
-                    ->columnSpan(2)
-                    ->helperText('Selecciona la política de cancelación para este producto.'),
-
+                    ->helperText('Selecciona la política de cancelación.'),
                 RichEditor::make('description')
                     ->columnSpan(2)
                     ->label('Descripción')
@@ -192,25 +173,11 @@ class ProductResource extends Resource
                     ->extraAttributes(fn ($record) => [
                         'class' => $record->trashed() ? 'line-through text-gray-500 opacity-50' : '',
                     ]),
-                TextColumn::make('cancel_policy')
+                TextColumn::make('cancelPolicy.name')
                     ->label('Política de cancelación')
-                    ->state(function ($record) {
-                        if ($record->cancelPolicy) {
-                            return $record->cancelPolicy->id === 1 ? 'completa' : 'parcial';
-                        }
-
-                        return 'null';
-                    })
                     ->extraAttributes(fn ($record) => [
                         'class' => $record->trashed() ? 'line-through text-gray-500 opacity-50' : '',
-                    ])
-                    ->formatStateUsing(function ($state) {
-                        return match ($state) {
-                            'completa' => 'Completa',
-                            'parcial'  => 'Parcial',
-                            'null'     => 'Nula'
-                        };
-                    }),
+                    ]),
                 TextColumn::make('branches_with_stock')
                     ->label('Sucursales con Stock')
                     ->badge()
@@ -287,15 +254,10 @@ class ProductResource extends Resource
                             ->placeholder('Selecciona una o más categorías'),
                         Select::make('cancel_policy')
                             ->label('Política de cancelación')
-                            ->options([
-                                'completa' => 'Completa',
-                                'parcial'  => 'Parcial',
-                                'nula'     => 'Nula',
-                            ])
-                            ->placeholder('Selecciona una política de cancelación')
+                            ->label('Política de cancelación')
+                            ->relationship('cancelPolicy', 'name')
                             ->required()
-                            ->columnSpan(2)
-                            ->helperText('Selecciona la política de cancelación para este producto.'),
+                            ->helperText('Selecciona la política de cancelación.'),
                         RichEditor::make('description')
                             ->columnSpan(2)
                             ->label('Descripción')
@@ -388,19 +350,5 @@ class ProductResource extends Resource
         $model = static::getModel();
 
         return $model::count();
-    }
-
-    public static function afterSave($record, array $data): void
-    {
-        CancelPolicyProduct::where('product_id', $record->id)->delete();
-
-        if (isset($data['cancel_policy']) && $data['cancel_policy'] !== 'nula') {
-            $policyId = $data['cancel_policy'] === 'completa' ? 1 : 2;
-
-            CancelPolicyProduct::create([
-                'product_id'       => $record->id,
-                'cancel_policy_id' => $policyId,
-            ]);
-        }
     }
 }

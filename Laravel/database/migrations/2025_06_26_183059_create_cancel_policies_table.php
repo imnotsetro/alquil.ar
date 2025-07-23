@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('cancel_policies', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
+            $table->float('percent_return')->nullable();
             $table->boolean('requires_amount_input')->default(false);
             $table->timestamps();
         });
