@@ -1,4 +1,4 @@
-# Proyecto ING2
+# Alquil.ar
 
 ## Requisitos
 
